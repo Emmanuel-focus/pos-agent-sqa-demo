@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#082f68">
+<title>POS Agent | 3MTT NextGen Capstone</title>
+
+<style>
+:root {
+  --navy:#082f68;
+  --navy2:#10478c;
+  --blue:#1677f2;
+  --green:#15965a;
+  --red:#dc3545;
+  --purple:#7545d6;
+  --bg:#f3f6fb;
+  --card:#ffffff;
+  --ink:#152846;
+  --muted:#718096;
+  --line:#e3eaf3;
+  --shadow:0 5px 20px rgba(20,50,90,.06);
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible {
+  outline:3px solid #80b5ff;
+  outline-offset:2px;
+}
+.header {
+  background:linear-gradient(120deg,#062653,#10478c);
+  color:white;
+  padding:17px max(16px,calc((100% - 1150px)/2));
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  box-shadow:0 4px 15px #082f6820;
+}
+.brand {display:flex;align-items:center;gap:12px}
+.logo {
+  width:45px;height:45px;border-radius:13px;
+  display:grid;place-items:center;
+  background:#ffffff20;font-size:25px;
+}
+.brand h1 {font-size:20px;margin:0}
+.brand p {font-size:11px;color:#d5e5ff;margin:3px 0 0}
+.profile {display:flex;align-items:center;gap:10px;font-size:12px}
+.online {
+  display:flex;align-items:center;gap:7px;
+  padding:8px 11px;border-radius:30px;
+  background:#ffffff15;color:#c8ffdf;
+}
+.dot {width:8px;height:8px;border-radius:50%;background:#44e493}
+.avatar {
+  width:34px;height:34px;border-radius:50%;
+  background:white;color:var(--navy);
+  display:grid;place-items:center;font-weight:900;
+}
+.container {max-width:1150px;margin:22px auto;padding:0 16px 35px}
+.welcome {
+  padding:19px;border-radius:14px;
+  border:1px solid #d5e5fb;
+  background:linear-gradient(110deg,#e7f1ff,#fff);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;margin-bottom:18px;
+}
+.welcome-left {display:flex;align-items:center;gap:13px}
+.shield {
+  width:43px;height:43px;flex-shrink:0;
+  border-radius:13px;background:#d5e7ff;color:#1268d7;
+  display:grid;place-items:center;font-size:23px;
+}
+.welcome h2 {font-size:17px;margin:0 0 5px}
+.welcome p {font-size:12px;color:var(--muted);margin:0}
+.demo {text-align:right;white-space:nowrap}
+.badge {
+  display:inline-block;padding:6px 10px;border-radius:8px;
+  background:#dcecff;color:#095fc1;font-size:11px;font-weight:800;
+}
+.demo small {display:block;color:var(--muted);margin-top:6px;font-size:10px}
+.section {display:none}
+.section.active {display:block}
+.stats {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;margin-bottom:18px;
+}
+.stat {
+  display:flex;align-items:center;gap:13px;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:18px;box-shadow:var(--shadow);
+  min-width:0;
+}
+.stat-icon {
+  width:45px;height:45px;flex-shrink:0;
+  display:grid;place-items:center;border-radius:13px;font-size:22px;
+}
+.stat:nth-child(1) .stat-icon {background:#d9f8e8;color:var(--green)}
+.stat:nth-child(2) .stat-icon {background:#e0edff;color:var(--blue)}
+.stat:nth-child(3) .stat-icon {background:#eee4ff;color:var(--purple)}
+.label {font-size:11px;color:var(--muted);font-weight:700}
+.value {font-size:24px;font-weight:850;margin-top:4px;overflow-wrap:anywhere}
+.sub {font-size:11px;color:var(--muted);margin-top:4px}
+.forms {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;margin-bottom:18px;
+}
+.card,.panel {
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
+}
+.form-head {display:flex;align-items:center;gap:12px;padding:15px 18px}
+.form-head.green {background:#e8f8ef}
+.form-head.red {background:#fff0f0}
+.bubble {
+  width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;color:white;font-size:23px;font-weight:700;
+}
+.green .bubble {background:var(--green)}
+.red .bubble {background:var(--red)}
+.form-head h3 {margin:0;font-size:16px}
+.form-head p {margin:4px 0 0;color:var(--muted);font-size:11px}
+.form-body {padding:17px 18px 19px}
+.field {margin-bottom:13px}
+.field label {display:block;font-size:12px;font-weight:750;margin-bottom:7px}
+.field input,.field select {
+  width:100%;padding:12px;border:1px solid #d4deeb;
+  border-radius:9px;background:white;color:var(--ink);
+}
+.primary {
+  width:100%;padding:13px;border:0;border-radius:9px;
+  color:white;font-weight:800;
+}
+.primary.green {background:linear-gradient(100deg,#209b5e,#12804a)}
+.primary.red {background:linear-gradient(100deg,#ed494d,#d72e39)}
+.primary.blue {background:linear-gradient(100deg,#237cf1,#125ac2)}
+.primary:hover {filter:brightness(.96)}
+.panel {margin-bottom:18px}
+.panel-head {
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:17px 18px 13px;
+}
+.panel-title {display:flex;align-items:center;gap:10px}
+.panel-icon {
+  width:36px;height:36px;border-radius:11px;
+  display:grid;place-items:center;background:#edf4ff;
+  color:#1557a4;font-size:19px;
+}
+.panel-title h3 {margin:0;font-size:15px}
+.panel-title p {margin:4px 0 0;color:var(--muted);font-size:11px}
+.secondary {
+  border:1px solid #d5dfec;background:white;color:#29486e;
+  border-radius:8px;padding:9px 11px;font-size:11px;font-weight:750;
+}
+.filters {display:flex;gap:9px;padding:0 18px 13px;flex-wrap:wrap}
+.filters input {flex:1;min-width:150px}
+.filters input,.filters select {
+  padding:10px;border:1px solid #d5dfec;
+  border-radius:8px;background:white;color:var(--ink);
+}
+.table-wrap {overflow-x:auto;padding:0 16px 16px}
+table {width:100%;border-collapse:collapse;min-width:680px;font-size:11px}
+thead {background:#f2f6fb;color:#5d6f88}
+th {padding:12px;text-align:left;white-space:nowrap}
+td {padding:13px 12px;border-bottom:1px solid #e9eef5;white-space:nowrap}
+tbody tr:hover {background:#f8fbff}
+.pill {padding:5px 8px;border-radius:20px;font-size:10px;font-weight:850}
+.pill.in,.pill.success {background:#d9f8e8;color:#087b48}
+.pill.out {background:#ffe2e2;color:#bf2931}
+.pill.rejected {background:#fff0d6;color:#925800}
+.amount-in {color:var(--green);font-weight:800}
+.amount-out {color:var(--red);font-weight:800}
+.empty {text-align:center;color:var(--muted);padding:28px 12px;font-size:12px}
+.report-grid {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;padding:5px 18px 20px;
+}
+.report-card {border:1px solid var(--line);border-radius:11px;padding:15px}
+.report-card span {font-size:11px;color:var(--muted)}
+.report-card strong {display:block;font-size:21px;margin-top:7px;overflow-wrap:anywhere}
+.settings-body {padding:0 18px 20px}
+.setting {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;padding:15px 0;border-bottom:1px solid var(--line);
+}
+.setting:last-child {border-bottom:0}
+.setting strong {display:block;font-size:12px}
+.setting small {display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.danger {
+  border:1px solid #f0c7ca;color:#b62d35;background:#fff6f6;
+  border-radius:8px;padding:9px 12px;font-size:11px;font-weight:750;
+}
+.qa-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 18px 18px}
+.qa-card {border:1px solid var(--line);border-radius:11px;padding:14px}
+.qa-card h4 {font-size:13px;margin:0 0 7px}
+.qa-card p {font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 12px}
+.qa-result {font-size:11px;font-weight:800;margin-top:10px;min-height:15px}
+.qa-result.pass {color:var(--green)}
+.qa-result.fail {color:var(--red)}
+.footer {
+  text-align:center;color:#7d8da4;font-size:10px;
+  line-height:1.7;padding:8px 0 12px;
+}
+.footer strong {color:#526987}
+.bottom-nav {
+  position:sticky;bottom:0;z-index:5;
+  background:#ffffffed;backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  display:flex;justify-content:center;gap:7px;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.nav-btn {
+  border:0;background:transparent;color:#7a8ba4;
+  padding:9px 17px;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:11px;font-weight:750;min-width:65px;
+}
+.nav-btn .nav-icon {font-size:19px}
+.nav-btn.active {background:#e8f1ff;color:#1264ce}
+.toast {
+  position:fixed;right:16px;bottom:85px;z-index:20;
+  max-width:calc(100% - 32px);padding:13px 16px;
+  background:#102f50;color:white;border-radius:11px;
+  font-size:12px;box-shadow:0 8px 24px #00172e35;
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;
+}
+.toast.show {opacity:1;transform:translateY(0)}
+.toast.bad {background:#a82731}
+@media(max-width:700px) {
+  .header {padding:13px}
+  .brand h1 {font-size:17px}
+  .brand p {font-size:9px}
+  .logo {width:39px;height:39px}
+  .profile {gap:7px}
+  .profile-name {display:none}
+  .online {font-size:0;padding:9px}
+  .container {margin:14px auto;padding:0 11px 22px}
+  .welcome {padding:14px;align-items:flex-start}
+  .welcome h2 {font-size:15px}
+  .welcome p {line-height:1.5}
+  .demo small {white-space:normal;max-width:85px}
+  .stats {grid-template-columns:1fr;gap:9px}
+  .stat {padding:13px}
+  .value {font-size:22px}
+  .forms {grid-template-columns:1fr;gap:12px}
+  .panel-head {padding:14px}
+  .filters {padding:0 13px 12px}
+  .table-wrap {padding:0 10px 13px}
+  .report-grid {grid-template-columns:repeat(2,minmax(0,1fr));padding:5px 13px 16px}
+  .report-card {padding:12px}
+  .report-card strong {font-size:18px}
+  .qa-grid {grid-template-columns:1fr;padding:0 13px 15px}
+  .settings-body {padding:0 14px 15px}
+  .nav-btn {padding:8px 10px;min-width:58px}
+}
+</style>
+</head>
+
+<body>
+<header class="header">
+  <div class="brand">
+    <div class="logo">▣</div>
+    <div>
+      <h1>POS Agent</h1>
+      <p>Secure · Fast · Reliable · Fintech Demo</p>
+    </div>
+  </div>
+  <div class="profile">
+    <div class="online"><span class="dot"></span> Online</div>
+    <div class="avatar">A</div>
+    <span class="profile-name">agent2048</span>
+  </div>
+</header>
+
+<main class="container">
+  <section class="welcome">
+    <div class="welcome-left">
+      <div class="shield">⬡</div>
+      <div>
+        <h2>Welcome, POS Agent!</h2>
+        <p>Manage wallet transactions, monitor balances and review activity.</p>
+      </div>
+    </div>
+    <div class="demo">
+      <span class="badge">DEMO MODE</span>
+      <small>Simulated transactions</small>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section class="section active" id="home">
+    <div class="stats">
+      <article class="stat">
+        <div class="stat-icon">▣</div>
+        <div>
+          <div class="label">Wallet Balance</div>
+          <div class="value" id="balance">₦50,000.00</div>
+          <div class="sub">Available wallet balance</div>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon">⇄</div>
+        <div>
+          <div class="label">Successful Transactions</div>
+          <div class="value" id="totalCount">0</div>
+          <div class="sub">Cash in and cash out</div>
+        </div>
+      </article>
+      <article class="stat">
+        <div class="stat-icon">◷</div>
+        <div>
+          <div class="label">Last Activity</div>
+          <div class="value" id="lastActivity">Just now</div>
+          <div class="sub" id="lastSub">System ready</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="forms">
+      <article class="card">
+        <div class="form-head green">
+          <div class="bubble">＋</div>
+          <div><h3>Cash In</h3><p>Add money to the agent wallet</p></div>
+        </div>
+        <form class="form-body" id="cashInForm">
+          <div class="field">
+            <label for="cashInAmount">Amount (₦)</label>
+            <input id="cashInAmount" type="number" min="0.01" max="10000000"
+              step="0.01" placeholder="Enter amount (e.g. 5000)" required>
+          </div>
+          <div class="field">
+            <label for="cashInNote">Transaction Note (Optional)</label>
+            <input id="cashInNote" maxlength="80" placeholder="e.g. Customer deposit">
+          </div>
+          <button class="primary green" type="submit">▣ &nbsp; Process Cash In</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="form-head red">
+          <div class="bubble">−</div>
+          <div><h3>Cash Out</h3><p>Withdraw money from the agent wallet</p></div>
+        </div>
+        <form class="form-body" id="cashOutForm">
+          <div class="field">
+            <label for="cashOutAmount">Amount (₦)</label>
+            <input id="cashOutAmount" type="number" min="0.01" max="10000000"
+              step="0.01" placeholder="Enter amount (e.g. 2000)" required>
+          </div>
+          <div class="field">
+            <label for="cashOutNote">Transaction Note (Optional)</label>
+            <input id="cashOutNote" maxlength="80" placeholder="e.g. Customer withdrawal">
+          </div>
+          <button class="primary red" type="submit">▣ &nbsp; Process Cash Out</button>
+        </form>
+      </article>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <div class="panel-icon">☷</div>
+          <div><h3>Recent Transactions</h3><p>Your latest wallet activity</p></div>
+        </div>
+        <button class="secondary" id="refreshBtn">↻ Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Date &amp; Time</th><th>Reference</th><th>Type</th>
+            <th>Amount</th><th>Balance After</th><th>Status</th>
+          </tr></thead>
+          <tbody id="recentRows"></tbody>
+        </table>
+        <div class="empty" id="recentEmpty">No transactions yet. Process a cash-in or cash-out to begin.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <div class="panel-icon">✓</div>
+          <div><h3>Quality Assurance Centre</h3><p>Run functional checks on key transaction rules</p></div>
+        </div>
+      </div>
+      <div class="qa-grid">
+        <article class="qa-card">
+          <h4>Test 01 · Valid Cash In</h4>
+          <p>Verify that a valid deposit increases the wallet balance and creates a transaction reference.</p>
+          <button class="secondary" data-test="cashin">Run Test</button>
+          <div class="qa-result" id="qa-cashin">Ready to test</div>
+        </article>
+        <article class="qa-card">
+          <h4>Test 02 · Insufficient Balance</h4>
+          <p>Verify that a withdrawal exceeding the available balance is rejected without changing the balance.</p>
+          <button class="secondary" data-test="insufficient">Run Test</button>
+          <div class="qa-result" id="qa-insufficient">Ready to test</div>
+        </article>
+        <article class="qa-card">
+          <h4>Test 03 · Invalid Amount</h4>
+          <p>Verify that a zero, negative or non-numeric amount cannot be processed.</p>
+          <button class="secondary" data-test="invalid">Run Test</button>
+          <div class="qa-result" id="qa-invalid">Ready to test</div>
+        </article>
+        <article class="qa-card">
+          <h4>Test 04 · Transaction Reference</h4>
+          <p>Verify that successful transactions receive unique reference identifiers.</p>
+          <button class="secondary" data-test="reference">Run Test</button>
+          <div class="qa-result" id="qa-reference">Ready to test</div>
+        </article>
+      </div>
+    </section>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section class="section" id="transactions">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <div class="panel-icon">☷</div>
+          <div><h3>Transaction History</h3><p>Search, filter and review transaction records</p></div>
+        </div>
+        <button class="secondary" id="exportBtn">⇩ Export CSV</button>
+      </div>
+      <div class="filters">
+        <input id="searchInput" placeholder="Search reference or note…">
+        <select id="typeFilter">
+          <option value="ALL">All transaction types</option>
+          <option value="CASH_IN">Cash In</option>
+          <option value="CASH_OUT">Cash Out</option>
+        </select>
+        <select id="statusFilter">
+          <option value="ALL">All statuses</option>
+          <option value="SUCCESS">Success</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Date &amp; Time</th><th>Reference</th><th>Type</th>
+            <th>Amount</th><th>Balance After</th><th>Status</th><th>Note</th>
+          </tr></thead>
+          <tbody id="allRows"></tbody>
+        </table>
+        <div class="empty" id="allEmpty">No matching transactions found.</div>
+      </div>
+    </section>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="section" id="reports">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <div class="panel-icon">▥</div>
+          <div><h3>Transaction Reports</h3><p>Live summary of this demo session</p></div>
+        </div>
+        <button class="secondary" id="reportExportBtn">⇩ Export CSV</button>
+      </div>
+      <div class="report-grid">
+        <div class="report-card"><span>Total Cash In</span><strong id="reportIn">₦0.00</strong></div>
+        <div class="report-card"><span>Total Cash Out</span><strong id="reportOut">₦0.00</strong></div>
+        <div class="report-card"><span>Successful Transactions</span><strong id="reportSuccess">0</strong></div>
+        <div class="report-card"><span>Rejected Attempts</span><strong id="reportRejected">0</strong></div>
+        <div class="report-card"><span>Current Wallet Balance</span><strong id="reportBalance">₦50,000.00</strong></div>
+        <div class="report-card"><span>Net Movement</span><strong id="reportNet">₦0.00</strong></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="section" id="settings">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <div class="panel-icon">⚙</div>
+          <div><h3>Settings</h3><p>Agent profile and demo controls</p></div>
+        </div>
+      </div>
+      <div class="settings-body">
+        <div class="setting">
+          <div><strong>Agent Profile</strong><small>Demo POS agent · agent2048</small></div>
+          <span class="badge">Active</span>
+        </div>
+        <div class="setting">
+          <div><strong>Transaction Currency</strong><small>Nigerian Naira (NGN · ₦)</small></div>
+          <span class="badge">NGN</span>
+        </div>
+        <div class="setting">
+          <div><strong>Wallet Starting Balance</strong><small>Restore the original balance and clear the demo history.</small></div>
+          <button class="danger" id="resetBtn">Reset Demo</button>
+        </div>
+        <div class="setting">
+          <div><strong>Transaction Records</strong><small>Download the current records for review.</small></div>
+          <button class="secondary" id="settingsExportBtn">Export CSV</button>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <footer class="footer">
+    3MTT NextGen Cohort · <strong>Oghenechuko Emmanuel Rukevwe</strong><br>
+    Fellow ID: <strong>FE/24/7520847240</strong><br>
+    POS Agent Mobile Application · Quality Assurance &amp; Testing
+  </footer>
+</main>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="nav-btn active" data-target="home"><span class="nav-icon">⌂</span>Home</button>
+  <button class="nav-btn" data-target="transactions"><span class="nav-icon">☷</span>Transactions</button>
+  <button class="nav-btn" data-target="reports"><span class="nav-icon">▥</span>Reports</button>
+  <button class="nav-btn" data-target="settings"><span class="nav-icon">⚙</span>Settings</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STARTING_BALANCE = 50000;
+  const STORAGE_KEY = "pos_agent_nextgen_demo_v1";
+  const $ = id => document.getElementById(id);
+
+  const money = amount => "₦" + Number(amount).toLocaleString("en-NG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+
+  let toastTimer;
+
+  function initialState() {
+    return { balance: STARTING_BALANCE, transactions: [], rejected: [] };
+  }
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved &&
+          Number.isFinite(saved.balance) &&
+          Array.isArray(saved.transactions) &&
+          Array.isArray(saved.rejected)) {
+        return saved;
+      }
+    } catch (error) {}
+    return initialState();
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      notify("Browser storage is unavailable. Keep this session open.", true);
+    }
+  }
+
+  function notify(message, error) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.className = "toast show" + (error ? " bad" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.className = "toast", 3200);
+  }
+
+  function dateTime() {
+    return new Date().toLocaleString("en-GB", {
+      year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", second:"2-digit",
+      hour12:false
+    });
+  }
+
+  function makeReference() {
+    const randomPart = Math.random().toString(36).slice(2, 8).toUpperCase();
+    return "POS-" + Date.now().toString(36).toUpperCase() + "-" + randomPart;
+  }
+
+  function recordRejected(kind, amount, note) {
+    state.rejected.unshift({
+      time: dateTime(),
+      ref: makeReference(),
+      kind,
+      amount: Number.isFinite(amount) ? amount : 0,
+      balance: state.balance,
+      status: "REJECTED",
+      note
+    });
+    saveState();
+  }
+
+  function processTransaction(kind, rawAmount, note) {
+    const amount = Number(rawAmount);
+
+    if (rawAmount === "" || !Number.isFinite(amount) || amount <= 0) {
+      notify("Transaction rejected: enter a valid amount greater than zero.", true);
+      return false;
+    }
+
+    if (amount > 10000000) {
+      notify("Transaction rejected: amount exceeds the demo limit.", true);
+      return false;
+    }
+
+    if (kind === "CASH_OUT" && amount > state.balance) {
+      recordRejected(kind, amount, "Insufficient wallet balance");
+      render();
+      notify("Transaction rejected: insufficient wallet balance.", true);
+      return false;
+    }
+
+    const newBalance = kind === "CASH_IN"
+      ? state.balance + amount
+      : state.balance - amount;
+
+    state.balance = Number(newBalance.toFixed(2));
+
+    state.transactions.unshift({
+      time: dateTime(),
+      ref: makeReference(),
+      kind,
+      amount,
+      balance: state.balance,
+      status: "SUCCESS",
+      note: note || (kind === "CASH_IN" ? "Cash-in transaction" : "Cash-out transaction")
+    });
+
+    saveState();
+    render();
+
+    notify((kind === "CASH_IN" ? "Cash-in" : "Cash-out") +
+      " successful: " + money(amount));
+
+    return true;
+  }
+
+  function transactionRow(transaction, includeNote) {
+    const isCashIn = transaction.kind === "CASH_IN";
+    const statusClass = transaction.status === "SUCCESS" ? "success" : "rejected";
+
+    return `<tr>
+      <td>${escapeHTML(transaction.time)}</td>
+      <td><strong>${escapeHTML(transaction.ref)}</strong></td>
+      <td><span class="pill ${isCashIn ? "in" : "out"}">${isCashIn ? "CASH IN" : "CASH OUT"}</span></td>
+      <td class="${isCashIn ? "amount-in" : "amount-out"}">${isCashIn ? "+" : "−"}${money(transaction.amount)}</td>
+      <td>${money(transaction.balance)}</td>
+      <td><span class="pill ${statusClass}">${escapeHTML(transaction.status)}</span></td>
+      ${includeNote ? `<td>${escapeHTML(transaction.note)}</td>` : ""}
+    </tr>`;
+  }
+
+  function render() {
+    $("balance").textContent = money(state.balance);
+    $("totalCount").textContent = state.transactions.length;
+
+    if (state.transactions.length) {
+      $("lastActivity").textContent = "Updated";
+      $("lastSub").textContent = state.transactions[0].time;
+    } else {
+      $("lastActivity").textContent = "Just now";
+      $("lastSub").textContent = "System ready";
+    }
+
+    const recent = state.transactions.slice(0, 5);
+    $("recentRows").innerHTML = recent.map(t => transactionRow(t, false)).join("");
+    $("recentEmpty").hidden = recent.length > 0;
+
+    const term = $("searchInput").value.trim().toLowerCase();
+    const type = $("typeFilter").value;
+    const status = $("statusFilter").value;
+
+    const all = [...state.transactions, ...state.rejected]
+      .filter(t => (type === "ALL" || t.kind === type))
+      .filter(t => (status === "ALL" || t.status === status))
+      .filter(t => !term || (
+        t.ref + " " + t.note + " " + t.kind + " " + t.time
+      ).toLowerCase().includes(term))
+      .sort((a, b) => b.ref.localeCompare(a.ref));
+
+    $("allRows").innerHTML = all.map(t => transactionRow(t, true)).join("");
+    $("allEmpty").hidden = all.length > 0;
+
+    const cashIn = state.transactions
+      .filter(t => t.kind === "CASH_IN")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    const cashOut = state.transactions
+      .filter(t => t.kind === "CASH_OUT")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    $("reportIn").textContent = money(cashIn);
+    $("reportOut").textContent = money(cashOut);
+    $("reportSuccess").textContent = state.transactions.length;
+    $("reportRejected").textContent = state.rejected.length;
+    $("reportBalance").textContent = money(state.balance);
+    $("reportNet").textContent = money(cashIn - cashOut);
+  }
+
+  $("cashInForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const amount = $("cashInAmount").value;
+    const note = $("cashInNote").value.trim();
+
+    if (processTransaction("CASH_IN", amount, note)) {
+      event.target.reset();
+    }
+  });
+
+  $("cashOutForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const amount = $("cashOutAmount").value;
+    const note = $("cashOutNote").value.trim();
+
+    if (processTransaction("CASH_OUT", amount, note)) {
+      event.target.reset();
+    }
+  });
+
+  ["searchInput", "typeFilter", "statusFilter"].forEach(id => {
+    $(id).addEventListener(id === "searchInput" ? "input" : "change", render);
+  });
+
+  $("refreshBtn").addEventListener("click", () => {
+    state = loadState();
+    render();
+    notify("Wallet and transaction history refreshed.");
+  });
+
+  function exportCSV() {
+    const records = [...state.transactions, ...state.rejected];
+
+    const rows = [
+      ["Date & Time", "Reference", "Type", "Amount (NGN)",
+       "Balance After (NGN)", "Status", "Note"],
+      ...records.map(t => [
+        t.time, t.ref, t.kind, Number(t.amount).toFixed(2),
+        Number(t.balance).toFixed(2), t.status, t.note
+      ])
+    ];
+
+    const csv = rows.map(row => row.map(value => {
+      let text = String(value ?? "");
+      if (/^[=+\-@]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }).join(",")).join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "pos-agent-transactions-" +
+      new Date().toISOString().slice(0, 10) + ".csv";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    notify("Transaction report exported.");
+  }
+
+  ["exportBtn", "reportExportBtn", "settingsExportBtn"].forEach(id => {
+    $(id).addEventListener("click", exportCSV);
+  });
+
+  $("resetBtn").addEventListener("click", () => {
+    if (confirm("Reset the wallet to ₦50,000 and clear all demo transactions?")) {
+      state = initialState();
+      saveState();
+      render();
+      notify("Demo wallet successfully reset.");
+    }
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+      document.querySelectorAll(".section").forEach(section => {
+        section.classList.toggle("active", section.id === button.dataset.target);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // Built-in functional quality-assurance scenarios.
+  function setTestResult(test, passed, message) {
+    const result = $("qa-" + test);
+    result.textContent = (passed ? "PASS ✓ — " : "CHECK — ") + message;
+    result.className = "qa-result " + (passed ? "pass" : "fail");
+  }
+
+  document.querySelectorAll("[data-test]").forEach(button => {
+    button.addEventListener("click", () => {
+      const test = button.dataset.test;
+
+      if (test === "cashin") {
+        const before = state.balance;
+        const count = state.transactions.length;
+        const success = processTransaction("CASH_IN", 100, "QA test: valid cash-in");
+
+        const passed = success &&
+          state.balance === Number((before + 100).toFixed(2)) &&
+          state.transactions.length === count + 1 &&
+          Boolean(state.transactions[0].ref);
+
+        setTestResult(test, passed,
+          passed ? "Balance and transaction record verified." : "Review transaction processing.");
+      }
+
+      if (test === "insufficient") {
+        const before = state.balance;
+        const count = state.transactions.length;
+        const rejectedBefore = state.rejected.length;
+
+        processTransaction("CASH_OUT", before + 1000, "QA test: insufficient balance");
+
+        const passed = state.balance === before &&
+          state.transactions.length === count &&
+          state.rejected.length === rejectedBefore + 1;
+
+        setTestResult(test, passed,
+          passed ? "Excess withdrawal rejected; balance unchanged." : "Review insufficient-balance rule.");
+      }
+
+      if (test === "invalid") {
+        const before = state.balance;
+        const count = state.transactions.length;
+        const success = processTransaction("CASH_IN", 0, "QA invalid-input test");
+
+        const passed = success === false &&
+          state.balance === before &&
+          state.transactions.length === count;
+
+        setTestResult(test, passed,
+          passed ? "Zero-value transaction was not processed." : "Review input validation.");
+      }
+
+      if (test === "reference") {
+        const first = makeReference();
+        const second = makeReference();
+        const passed = Boolean(first && second && first !== second);
+
+        setTestResult(test, passed,
+          passed ? "Unique reference generation verified." : "Repeat the test.");
+      }
+    });
+  });
+
+  // Refresh data when the page returns to the foreground.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      state = loadState();
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
